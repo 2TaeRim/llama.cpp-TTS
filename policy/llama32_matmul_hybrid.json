@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "enabled": true,
+  "devices": {
+    "fallback_priority": ["HTP0", "OpenCL", "CPU"]
+  },
+  "weights": {
+    "enabled": true,
+    "default": "HTP0-REPACK",
+    "rules": [
+      { "tensor": "token_embd.weight", "backend": "CPU" }
+    ]
+  },
+  "ops": {
+    "enabled": true,
+    "rules": [
+      { "phase": "prefill", "layer_range": [0, 27], "op": "MUL_MAT", "name_regex": "^kq-[0-9]+$", "backend": "OpenCL", "fallback_priority": ["CPU"] },
+      { "phase": "prefill", "layer_range": [0, 27], "op": "MUL_MAT", "name_regex": "^kqv-[0-9]+$", "backend": "OpenCL", "fallback_priority": ["CPU"] },
+      { "phase": "prefill", "layer_range": [0, 27], "op": "CONT", "name_regex": "^kqv_out-[0-9]+$", "backend": "OpenCL", "fallback_priority": ["CPU"] },
+      { "phase": "decode", "layer_range": [0, 27], "op": "MUL_MAT", "name_regex": "^kq-[0-9]+$", "backend": "CPU"},
+      { "phase": "decode", "layer_range": [0, 27], "op": "MUL_MAT", "name_regex": "^kqv-[0-9]+$", "backend": "CPU"},
+      { "phase": "decode", "layer_range": [0, 27], "op": "CONT", "name_regex": "^kqv_out-[0-9]+$", "backend": "CPU" }
+    ]
+  }
+}
